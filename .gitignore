@@ -147,6 +147,9 @@ dmypy.json
 
 # папки со статикой и медиа
 media/
+*.json
+static_blogicum/
+templates/
 
 sent_emails/
 
