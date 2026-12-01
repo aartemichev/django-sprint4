@@ -12,7 +12,7 @@ from django.views.generic import (
 from blog.forms import CommentForm, PostForm, UserForm
 from blog.mixins import CommentChangeMixin, CustomListMixin, PostChangeMixin
 from blog.models import Category, Comment, Post, User
-
+from blog.utils import filter_published_posts
 
 class IndexHome(CustomListMixin, ListView):
     """Главная страница."""
@@ -20,15 +20,7 @@ class IndexHome(CustomListMixin, ListView):
     template_name = "blog/index.html"
 
     def get_queryset(self):
-        return (
-            super()
-            .get_queryset()
-            .filter(
-                is_published=True,
-                category__is_published=True,
-                pub_date__lte=timezone.now(),
-            )
-        )
+        return filter_published_posts(super().get_queryset())
 
 
 class CategoryListView(CustomListMixin, ListView):
@@ -40,15 +32,8 @@ class CategoryListView(CustomListMixin, ListView):
         self.category = get_object_or_404(
             Category, slug=self.kwargs["category_slug"], is_published=True
         )
-        return (
-            super()
-            .get_queryset()
-            .filter(
-                is_published=True,
-                category__is_published=True,
-                pub_date__lte=timezone.now(),
-                category__slug=self.kwargs["category_slug"],
-            )
+        return filter_published_posts(super().get_queryset()).filter(
+            category=self.category
         )
 
     def get_context_data(self, **kwargs):
@@ -69,17 +54,10 @@ class ProfileView(CustomListMixin, ListView):
 
     def get_queryset(self):
         self.author = get_object_or_404(User, username=self.kwargs["username"])
+        queryset = super().get_queryset().filter(author=self.author)
         if self.author != self.request.user:
-            return (
-                super()
-                .get_queryset()
-                .filter(
-                    is_published=True,
-                    category__is_published=True,
-                    author=self.author,
-                )
-            )
-        return super().get_queryset().filter(author=self.author)
+            return filter_published_posts(queryset)
+        return queryset
 
 
 class ProfileUpdateView(LoginRequiredMixin, UpdateView):
@@ -148,11 +126,7 @@ class PostDetailView(DetailView):
         post = get_object_or_404(queryset, pk=self.kwargs[self.pk_url_kwarg])
         if post.author != self.request.user:
             return get_object_or_404(
-                queryset.filter(
-                    pub_date__lte=timezone.now(),
-                    category__is_published=True,
-                    is_published=True,
-                ),
+                filter_published_posts(queryset),
                 pk=self.kwargs[self.pk_url_kwarg],
             )
         return post
