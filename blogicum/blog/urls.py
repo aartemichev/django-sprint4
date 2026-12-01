@@ -6,7 +6,7 @@ app_name = "blog"
 
 
 posts_urls = [
-    path("<int:pk>/", views.PostDetailView.as_view(), name="post_detail"),
+    path("<int:post_id>/", views.PostDetailView.as_view(), name="post_detail"),
     path("create/", views.PostCreateView.as_view(), name="create_post"),
     path(
         "<int:post_id>/edit/", views.PostUpdateView.as_view(), name="edit_post"

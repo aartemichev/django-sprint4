@@ -138,7 +138,7 @@ class PostDetailView(DetailView):
 
     model = Post
     template_name = "blog/detail.html"
-    pk_url_kwarg = "pk"
+    pk_url_kwarg = "post_id"
 
     def get_object(self, queryset=None):
         """Возвращает пост, проверяя права доступа для не-авторов."""
@@ -156,7 +156,7 @@ class PostDetailView(DetailView):
                     category__is_published=True,
                     is_published=True,
                 ),
-                pk=self.kwargs["pk"],
+                pk=self.kwargs["post_id"],
             )
         return object
 
@@ -184,7 +184,7 @@ class CommentCreateView(LoginRequiredMixin, CreateView):
 
     def get_success_url(self) -> str:
         return reverse(
-            "blog:post_detail", kwargs={"pk": self.kwargs.get("post_id")}
+            "blog:post_detail", kwargs={"post_id": self.kwargs.get("post_id")}
         )
 
 
