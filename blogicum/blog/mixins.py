@@ -1,25 +1,26 @@
-from django.db.models import Count
-from django.shortcuts import redirect
-from django.urls import reverse
+from django.shortcuts import get_object_or_404, redirect
 
 from blog.models import Comment, Post
-
-# Количество постов, отображаемых на одной странице пагинации
-PAGE_PAGINATOR = 10
+from blog.utils import annotate_comments_count, paginate_queryset
 
 
 class CustomListMixin:
     """Миксин для списков постов с пагинацией и подсчетом комментариев."""
 
     model = Post
-    paginate_by = PAGE_PAGINATOR
 
     def get_queryset(self):
-        return (
-            Post.objects.select_related(
-                "category", "location", "author"
-            ).annotate(comment_count=Count("comments"))
-        ).order_by("-pub_date")
+        queryset = Post.objects.select_related(
+            "category", "location", "author"
+        )
+        return annotate_comments_count(queryset)
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["page_obj"] = paginate_queryset(
+            self.request, self.object_list
+        )
+        return context
 
 
 class PostChangeMixin:
@@ -30,13 +31,9 @@ class PostChangeMixin:
     pk_url_kwarg = "post_id"
 
     def dispatch(self, request, *args, **kwargs):
-        """
-        При получении объекта не указываем автора.
-        Результат сохраняем в переменную.
-        Сверяем автора объекта и пользователя из запроса.
-        """
-        if self.get_object().author != request.user:
-            return redirect("blog:post_detail", self.kwargs["post_id"])
+        post = get_object_or_404(self.model, pk=self.kwargs[self.pk_url_kwarg])
+        if post.author != request.user:
+            return redirect("blog:post_detail", post_id=self.kwargs["post_id"])
         return super().dispatch(request, *args, **kwargs)
 
 
@@ -48,7 +45,10 @@ class CommentChangeMixin:
     pk_url_kwarg = "comment_id"
 
     def dispatch(self, request, *args, **kwargs):
-        if self.get_object().author != request.user:
+        comment = get_object_or_404(
+            self.model, pk=self.kwargs[self.pk_url_kwarg]
+        )
+        if comment.author != request.user:
             return redirect("blog:post_detail", post_id=self.kwargs["post_id"])
         return super().dispatch(request, *args, **kwargs)
 
