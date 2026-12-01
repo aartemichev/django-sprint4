@@ -51,9 +51,12 @@ class DeleteTester(BaseTester):
             redirect_to_page_repr = redirect_to_page
         elif isinstance(redirect_to_page, tuple):  # expected TitledUrlRepr
             (
-                redirect_pattern,
-                redirect_repr,
-            ), redirect_title = redirect_to_page
+                (
+                    redirect_pattern,
+                    redirect_repr,
+                ),
+                redirect_title,
+            ) = redirect_to_page
             redirect_to_page_repr = f"{redirect_title} ({redirect_repr})"
         else:
             raise AssertionError(
@@ -123,8 +126,8 @@ class DeleteTester(BaseTester):
                     "удаления комментария возникло исключение: "
                     f"{error}"
                 )
-            if 'form' in get_response.context:
-                assert isinstance(get_response.context['form'], Form), (
+            if "form" in get_response.context:
+                assert isinstance(get_response.context["form"], Form), (
                     "Убедитесь, что на страницу удаления комментария не "
                     "передается форма, которая используются для создания "
                     "комментария. При использовании класса `DeleteVeiw` из "

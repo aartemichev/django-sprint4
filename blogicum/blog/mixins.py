@@ -17,9 +17,7 @@ class CustomListMixin:
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["page_obj"] = paginate_queryset(
-            self.request, self.object_list
-        )
+        context["page_obj"] = paginate_queryset(self.request, self.object_list)
         return context
 
 

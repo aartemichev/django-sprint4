@@ -98,10 +98,9 @@ class BaseFormTester(BaseTester):
         # Фильтруем, все кроме logout-формы
         candidates = []
         for f in forms:
-            if (
-                ("logout" not in ((f.get("action") or "").lower()))
-                and ("выйти" not in f.get_text(" ",strip=True).lower())
-                ):
+            if ("logout" not in ((f.get("action") or "").lower())) and (
+                "выйти" not in f.get_text(" ", strip=True).lower()
+            ):
                 candidates.append(f)
 
         if not candidates:
@@ -115,8 +114,8 @@ class BaseFormTester(BaseTester):
         form_tag = candidates[0]
         self._form_tag = form_tag
 
-        self._action = self._form_tag.get("action", "") or (
-            response.request["PATH_INFO"]
+        self._action = (
+            self._form_tag.get("action", "") or (response.request["PATH_INFO"])
         )
         self._ModelAdapter = ModelAdapter
 
@@ -124,8 +123,7 @@ class BaseFormTester(BaseTester):
 
     @property
     @abstractmethod
-    def has_textarea(self):
-        ...
+    def has_textarea(self): ...
 
     @property
     def unauthorized_edit_redirect_cbk(self):
@@ -170,9 +168,12 @@ class BaseFormTester(BaseTester):
             redirect_to_page_repr = redirect_to_page
         elif isinstance(redirect_to_page, tuple):  # expected TitledUrlRepr
             (
-                redirect_pattern,
-                redirect_repr,
-            ), redirect_title = redirect_to_page
+                (
+                    redirect_pattern,
+                    redirect_repr,
+                ),
+                redirect_title,
+            ) = redirect_to_page
             redirect_to_page_repr = f"{redirect_title} ({redirect_repr})"
         else:
             raise AssertionError(
@@ -490,9 +491,12 @@ class SubmitTester(ABC):
             ), err_msg
             if isinstance(assert_redirect, tuple):  # expected TitledUrlRepr
                 (
-                    redirect_pattern,
-                    redirect_repr,
-                ), redirect_title = assert_redirect
+                    (
+                        redirect_pattern,
+                        redirect_repr,
+                    ),
+                    redirect_title,
+                ) = assert_redirect
                 redirect_match = False
                 for redirect_url, _ in response.redirect_chain:
                     if re.match(redirect_pattern, redirect_url):

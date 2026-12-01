@@ -14,6 +14,7 @@ from blog.mixins import CommentChangeMixin, CustomListMixin, PostChangeMixin
 from blog.models import Category, Comment, Post, User
 from blog.utils import filter_published_posts
 
+
 class IndexHome(CustomListMixin, ListView):
     """Главная страница."""
 

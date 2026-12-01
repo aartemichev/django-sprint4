@@ -36,7 +36,7 @@ class PostAdmin(admin.ModelAdmin):
                     "author",
                     "is_published",
                 ),
-                "description": 'Описание публикации.',
+                "description": "Описание публикации.",
             },
         ),
         (
