@@ -1,6 +1,5 @@
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.shortcuts import get_object_or_404
-from django.urls import reverse
+from django.shortcuts import get_object_or_404, redirect
 from django.utils import timezone
 from django.views.generic import (
     CreateView,
@@ -93,8 +92,9 @@ class ProfileUpdateView(LoginRequiredMixin, UpdateView):
     def get_object(self, queryset=None):
         return self.request.user
 
-    def get_success_url(self):
-        return reverse("blog:profile", kwargs={"username": self.request.user})
+    def form_valid(self, form):
+        form.save()
+        return redirect("blog:profile", username=self.request.user.username)
 
 
 class PostCreateView(LoginRequiredMixin, CreateView):
@@ -106,10 +106,8 @@ class PostCreateView(LoginRequiredMixin, CreateView):
 
     def form_valid(self, form):
         form.instance.author = self.request.user
-        return super().form_valid(form)
-
-    def get_success_url(self) -> str:
-        return reverse("blog:profile", kwargs={"username": self.request.user})
+        form.save()
+        return redirect("blog:profile", username=self.request.user.username)
 
 
 class PostUpdateView(LoginRequiredMixin, PostChangeMixin, UpdateView):
@@ -117,8 +115,9 @@ class PostUpdateView(LoginRequiredMixin, PostChangeMixin, UpdateView):
 
     form_class = PostForm
 
-    def get_success_url(self):
-        return reverse("blog:post_detail", args=[self.kwargs["post_id"]])
+    def form_valid(self, form):
+        form.save()
+        return redirect("blog:post_detail", post_id=self.kwargs["post_id"])
 
 
 class PostDeleteView(LoginRequiredMixin, PostChangeMixin, DeleteView):
@@ -129,8 +128,9 @@ class PostDeleteView(LoginRequiredMixin, PostChangeMixin, DeleteView):
         context["form"] = PostForm(instance=self.object)
         return context
 
-    def get_success_url(self):
-        return reverse("blog:profile", kwargs={"username": self.request.user})
+    def form_valid(self, form):
+        self.object.delete()
+        return redirect("blog:profile", username=self.request.user.username)
 
 
 class PostDetailView(DetailView):
@@ -177,12 +177,8 @@ class CommentCreateView(LoginRequiredMixin, CreateView):
         form.instance.post = get_object_or_404(
             Post, pk=self.kwargs.get("post_id")
         )
-        return super().form_valid(form)
-
-    def get_success_url(self) -> str:
-        return reverse(
-            "blog:post_detail", kwargs={"post_id": self.kwargs.get("post_id")}
-        )
+        form.save()
+        return redirect("blog:post_detail", post_id=self.kwargs["post_id"])
 
 
 class CommentUpdateView(LoginRequiredMixin, CommentChangeMixin, UpdateView):
