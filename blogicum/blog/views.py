@@ -142,23 +142,20 @@ class PostDetailView(DetailView):
 
     def get_object(self, queryset=None):
         """Возвращает пост, проверяя права доступа для не-авторов."""
-        object = super().get_object(
-            self.model.objects.select_related(
-                "location", "category", "author"
-            ),
+        queryset = self.model.objects.select_related(
+            "location", "category", "author"
         )
-        if object.author != self.request.user:
+        post = get_object_or_404(queryset, pk=self.kwargs[self.pk_url_kwarg])
+        if post.author != self.request.user:
             return get_object_or_404(
-                self.model.objects.select_related(
-                    "location", "category", "author"
-                ).filter(
+                queryset.filter(
                     pub_date__lte=timezone.now(),
                     category__is_published=True,
                     is_published=True,
                 ),
-                pk=self.kwargs["post_id"],
+                pk=self.kwargs[self.pk_url_kwarg],
             )
-        return object
+        return post
 
     def get_context_data(self, **kwargs):
         """Добавляет в контекст форму комментария и список комментариев."""
